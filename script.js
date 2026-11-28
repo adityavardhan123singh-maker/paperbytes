@@ -12,6 +12,15 @@
       }
       window.escapeHTML = escapeHTML;
 
+      function sanitizeHTML(dirtyHtml) {
+        const raw = String(dirtyHtml || '');
+        if (typeof window.DOMPurify !== 'undefined' && typeof window.DOMPurify.sanitize === 'function') {
+          return window.DOMPurify.sanitize(raw, { USE_PROFILES: { html: true } });
+        }
+        return `<pre>${escapeHTML(raw)}</pre>`;
+      }
+      window.sanitizeHTML = sanitizeHTML;
+
       // Live Render Microservice Gateway
       const GATEWAY_URL = 'https://convertx-backend-a9il.onrender.com';
 
@@ -1006,7 +1015,7 @@
           } else if (omniCategory === 'markdown') {
             const mdText = await omniFile.text();
             if (target === 'html') {
-              const htmlContent = marked ? marked.parse(mdText) : `<pre>${mdText}</pre>`;
+              const htmlContent = sanitizeHTML(marked ? marked.parse(mdText) : `<pre>${escapeHTML(mdText)}</pre>`);
               const fullHtml = `<!DOCTYPE html><html><head><meta charset="utf-8"><title>PaperBytes — L'Atelier de Documents (Haute Horlogerie)</title><style>
     :root {
       --gold-primary: #d4af37;
@@ -1554,7 +1563,7 @@
         try {
           const result = await mammoth.convertToHtml({ arrayBuffer: wordDocBuffer });
           const preview = document.getElementById('word-preview-container');
-          preview.innerHTML = result.value || '<p class="text-slate-400">Empty document content.</p>';
+          preview.innerHTML = result.value ? sanitizeHTML(result.value) : '<p class="text-slate-400">Empty document content.</p>';
           document.getElementById('word-doc-name').innerText = `${file.name} (${(file.size / 1024).toFixed(1)} KB)`;
           document.getElementById('word-preview-section').classList.remove('hidden');
           document.getElementById('word-cancel-btn').classList.remove('hidden');
