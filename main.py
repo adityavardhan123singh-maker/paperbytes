@@ -25,15 +25,16 @@ app.add_middleware(
     CORSMiddleware,
     allow_origins=[
         "https://adityavardhan123singh-maker.github.io",
+        "http://localhost:8080",
+        "http://127.0.0.1:8080",
         "http://localhost:8000",
         "http://127.0.0.1:8000",
         "http://localhost:3000"
     ],
-    allow_origin_regex=r"^https://[a-zA-Z0-9-]+\.github\.io$",
     allow_credentials=False,
-    allow_methods=["*"],
+    allow_methods=["GET", "POST", "OPTIONS"],
     allow_headers=["*"],
-    expose_headers=["*"],
+    expose_headers=["Content-Disposition"],
     max_age=3600,
 )
 
