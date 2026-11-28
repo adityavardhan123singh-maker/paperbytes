@@ -248,8 +248,7 @@ span[id$="-status"], p[id$="-status"] {
 /* Strict Modal Display Isolation */
 #privacy-modal:not(.active-modal),
 #terms-modal:not(.active-modal),
-#copyright-modal:not(.active-modal),
-.hidden {
+#copyright-modal:not(.active-modal) {
   display: none !important;
   pointer-events: none !important;
 }
